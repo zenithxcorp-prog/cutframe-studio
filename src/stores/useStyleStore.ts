@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { ARCHETYPE_PRESETS } from "@/data/archetypePresets";
 import type {
   AspectRatio,
   AudioSettings,
@@ -30,22 +31,30 @@ export const useStyleStore = create<StyleState>((set) => ({
     yPositionPct: 70,
     normalizeHinglish: true,
     maxWordsPerChunk: 3,
+    hookOnly: false,
   },
   audio: {
     proVoiceChain: true,
     bgmDuckingPct: 65,
     muted: false,
     masterVolume: 0.9,
+    voiceGender: "male",
   },
   setPreset: (presetId) =>
-    set((s) => ({
-      presetId,
-      captions: {
-        ...s.captions,
-        maxWordsPerChunk: presetId === "hormozi-punch" ? 3 : 5,
-        fontSize: presetId === "hormozi-punch" ? 56 : presetId === "clean-storytelling" ? 44 : 42,
-      },
-    })),
+    set((s) => {
+      const p = ARCHETYPE_PRESETS[presetId] ?? ARCHETYPE_PRESETS["hormozi-punch"];
+      return {
+        presetId,
+        safeZone: p.defaultSafeZone,
+        captions: {
+          ...s.captions,
+          enabled: p.captionsEnabled,
+          hookOnly: p.hookOnlyCaptions,
+          maxWordsPerChunk: p.maxWordsPerChunk,
+          fontSize: presetId === "hormozi-punch" ? 56 : presetId === "ugc-ad" ? 50 : 44,
+        },
+      };
+    }),
   setAspectRatio: (aspectRatio) => set({ aspectRatio }),
   setSafeZone: (safeZone) => set({ safeZone }),
   updateCaptions: (patch) => set((s) => ({ captions: { ...s.captions, ...patch } })),

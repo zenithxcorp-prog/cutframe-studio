@@ -25,6 +25,8 @@ interface TimelineState {
   setBRollMedia: (id: string, url: string | null, type: "none" | "image" | "video", name?: string) => void;
   toggleBRollKenBurns: (id: string) => void;
   loadLocalVideo: (fileName: string, objectUrl: string, duration: number, width: number, height: number) => void;
+  setAnalyzedSegments: (segments: TimelineSegment[]) => void;
+  applyAIEdl: (payload: { segments?: TimelineSegment[]; words?: WordToken[]; brollSlots?: BRollSlot[] }) => void;
   resetToSandbox: () => void;
 }
 
@@ -96,19 +98,23 @@ export const useTimelineStore = create<TimelineState>()(
         set(produce((s: TimelineState) => {
           s.projectTitle = fileName.replace(/\.[^/.]+$/, "");
           s.source = { mode: "local-file", fileName, objectUrl, duration, width, height };
-          const d = Math.max(2, duration);
-          const s1 = Number((d * 0.08).toFixed(2));
-          const s2 = Number((d * 0.45).toFixed(2));
-          const s3 = Number((d * 0.52).toFixed(2));
           s.segments = [
-            { id: "loc-1", start: 0, end: s1, status: "cut", originalStatus: "cut", aiDiffType: "silence", aiLabel: `Cut Silence ${s1}s` },
-            { id: "loc-2", start: s1, end: s2, status: "kept", originalStatus: "kept", zoomScale: 1.14 },
-            { id: "loc-3", start: s2, end: s3, status: "cut", originalStatus: "cut", aiDiffType: "silence", aiLabel: `Cut Silence ${(s3 - s2).toFixed(1)}s` },
-            { id: "loc-4", start: s3, end: d, status: "kept", originalStatus: "kept", zoomScale: 1.0 },
+            { id: "seg-1", start: 0, end: Number(duration.toFixed(2)), status: "kept", originalStatus: "kept", zoomScale: 1.0 },
           ];
-          s.brollSlots = [
-            { id: "loc-b1", start: s1 + 1, end: Math.min(s2, s1 + 4), cueTitle: "Proof Overlay", cueDescription: "Local B-Roll slot on your imported video.", fitMode: "dual-blur", mediaUrl: null, mediaType: "none", kenBurns: true },
-          ];
+          s.words = [];
+          s.brollSlots = [];
+        })),
+
+      setAnalyzedSegments: (segments) =>
+        set(produce((s: TimelineState) => {
+          if (segments.length > 0) s.segments = segments;
+        })),
+
+      applyAIEdl: (payload) =>
+        set(produce((s: TimelineState) => {
+          if (payload.segments && payload.segments.length > 0) s.segments = payload.segments;
+          if (payload.words) s.words = payload.words;
+          if (payload.brollSlots) s.brollSlots = payload.brollSlots;
         })),
 
       resetToSandbox: () =>
