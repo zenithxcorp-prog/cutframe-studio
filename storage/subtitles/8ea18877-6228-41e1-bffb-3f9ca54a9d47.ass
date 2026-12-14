@@ -1,0 +1,44 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Montserrat ExtraBold,61,&H00FFFFFF,&H0015CCFA,&H00000000,&H88000000,-1,0,0,0,100,100,0,0,1,4,2,2,34,34,281,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.57,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}दीपक चार इस
+Dialogue: 0,0:00:00.57,0:00:01.15,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}खिलाड़ी{\c&H00FFFFFF} को {\c&H0015CCFA\b1}मुंबई{\c&H00FFFFFF}
+Dialogue: 0,0:00:01.15,0:00:01.72,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}ने से {\c&H0015CCFA\b1}रिलीज{\c&H00FFFFFF}
+Dialogue: 0,0:00:01.72,0:00:02.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}करके{\c&H00FFFFFF}
+Dialogue: 0,0:00:02.30,0:00:03.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}इनका {\c&H0015CCFA\b1}ईगो{\c&H00FFFFFF} {\c&H0015CCFA\b1}हट{\c&H00FFFFFF}
+Dialogue: 0,0:00:03.30,0:00:04.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}कर दिया {\c&H0015CCFA\b1}है।{\c&H00FFFFFF}
+Dialogue: 0,0:00:04.30,0:00:05.03,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}यह {\c&H0015CCFA\b1}खिलाड़ी{\c&H00FFFFFF} अभी
+Dialogue: 0,0:00:05.03,0:00:05.75,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}सैयद मुश्ताक अली
+Dialogue: 0,0:00:05.75,0:00:06.47,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}ट्रॉफी के {\c&H0015CCFA\b1}मैच{\c&H00FFFFFF}
+Dialogue: 0,0:00:06.47,0:00:07.20,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}में{\c&H00FFFFFF}
+Dialogue: 0,0:00:07.20,0:00:07.90,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}यह {\c&H0015CCFA\b1}खिलाड़ी{\c&H00FFFFFF} {\c&H0015CCFA\b1}पंजाब{\c&H00FFFFFF}
+Dialogue: 0,0:00:07.90,0:00:08.60,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}के अगेंस्ट चार
+Dialogue: 0,0:00:08.60,0:00:09.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}विकेट लेता {\c&H0015CCFA\b1}है।{\c&H00FFFFFF}
+Dialogue: 0,0:00:09.30,0:00:10.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}जिनमें बहुत बड़े
+Dialogue: 0,0:00:10.30,0:00:11.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}नाम है अभिषेक
+Dialogue: 0,0:00:11.30,0:00:12.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}शर्मा नमन धीन
+Dialogue: 0,0:00:12.30,0:00:13.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}प्रेम सिमरन {\c&H0015CCFA\b1}सिंह{\c&H00FFFFFF}
+Dialogue: 0,0:00:13.30,0:00:14.01,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}कहीं ना कहीं
+Dialogue: 0,0:00:14.01,0:00:14.73,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}खिलाड़ी{\c&H00FFFFFF} का {\c&H0015CCFA\b1}परफॉर्मेंस{\c&H00FFFFFF}
+Dialogue: 0,0:00:14.73,0:00:15.44,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}देखकर {\c&H0015CCFA\b1}आईपीएल{\c&H00FFFFFF} में
+Dialogue: 0,0:00:15.44,0:00:16.16,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}10 करोड़ से
+Dialogue: 0,0:00:16.16,0:00:16.87,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}ऊपर पैसे खर्च
+Dialogue: 0,0:00:16.87,0:00:17.59,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}हो गए इस
+Dialogue: 0,0:00:17.59,0:00:18.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}पे।{\c&H00FFFFFF}
+Dialogue: 0,0:00:18.30,0:00:19.10,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}और आप लोग
+Dialogue: 0,0:00:19.10,0:00:19.90,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}कमेंट{\c&H00FFFFFF} करके बताओ
+Dialogue: 0,0:00:19.90,0:00:20.70,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}कि दीपक {\c&H0015CCFA\b1}चहर{\c&H00FFFFFF}
+Dialogue: 0,0:00:20.70,0:00:21.25,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}आईपीएल 2027 में
+Dialogue: 0,0:00:21.25,0:00:21.80,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}किस {\c&H0015CCFA\b1}टीम{\c&H00FFFFFF} के
+Dialogue: 0,0:00:21.80,0:00:22.35,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}साथ खेल सकते
+Dialogue: 0,0:00:22.35,0:00:22.90,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}हैं{\c&H00FFFFFF}
+Dialogue: 0,0:00:22.90,0:00:24.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}कमेंट{\c&H00FFFFFF} करके {\c&H0015CCFA\b1}बताओ।{\c&H00FFFFFF}

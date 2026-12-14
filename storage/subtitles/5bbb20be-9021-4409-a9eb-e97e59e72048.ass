@@ -1,0 +1,20 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Montserrat ExtraBold,61,&H00FFFFFF,&H0015CCFA,&H00000000,&H88000000,-1,0,0,0,100,100,0,0,1,4,2,2,34,34,281,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}दीपक{\c&H00FFFFFF} {\c&H0015CCFA\b1}चार{\c&H00FFFFFF} इस {\c&H0015CCFA\b1}खिलाड़ी{\c&H00FFFFFF} को {\c&H0015CCFA\b1}मुंबई{\c&H00FFFFFF} ने
+Dialogue: 0,0:00:02.30,0:00:04.60,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}रिलीज{\c&H00FFFFFF} करके इनका {\c&H0015CCFA\b1}ईगो{\c&H00FFFFFF} {\c&H0015CCFA\b1}हट{\c&H00FFFFFF} कर दिया है।
+Dialogue: 0,0:00:04.60,0:00:07.20,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}यह {\c&H0015CCFA\b1}खिलाड़ी{\c&H00FFFFFF} अभी {\c&H0015CCFA\b1}सैयद{\c&H00FFFFFF} {\c&H0015CCFA\b1}मुस्ताक{\c&H00FFFFFF} अली {\c&H0015CCFA\b1}ट्रॉफी{\c&H00FFFFFF} के मैच में
+Dialogue: 0,0:00:07.20,0:00:09.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}यह {\c&H0015CCFA\b1}खिलाड़ी{\c&H00FFFFFF} {\c&H0015CCFA\b1}पंजाब{\c&H00FFFFFF} के अगेंस्ट {\c&H0015CCFA\b1}चार{\c&H00FFFFFF} {\c&H0015CCFA\b1}विकेट{\c&H00FFFFFF} लेता है।
+Dialogue: 0,0:00:09.30,0:00:13.50,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}जिनमें बहुत बड़े {\c&H0015CCFA\b1}नाम{\c&H00FFFFFF} है। {\c&H0015CCFA\b1}अभिषेक{\c&H00FFFFFF} {\c&H0015CCFA\b1}शर्मा,{\c&H00FFFFFF} {\c&H0015CCFA\b1}नमन{\c&H00FFFFFF} धीन, प्रेम {\c&H0015CCFA\b1}सिमरन{\c&H00FFFFFF} सिंह।
+Dialogue: 0,0:00:13.50,0:00:18.30,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}कहीं ना कहीं {\c&H0015CCFA\b1}खिलाड़ी{\c&H00FFFFFF} का {\c&H0015CCFA\b1}परफॉर्मेंस{\c&H00FFFFFF} देखकर {\c&H0015CCFA\b1}आईपीएल{\c&H00FFFFFF} में 10 {\c&H0015CCFA\b1}करोड़{\c&H00FFFFFF} से ऊपर {\c&H0015CCFA\b1} पैसे{\c&H00FFFFFF} {\c&H0015CCFA\b1}खर्च{\c&H00FFFFFF} हो गए इस पे।
+Dialogue: 0,0:00:18.30,0:00:20.60,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}और आप लोग {\c&H0015CCFA\b1}कमेंट{\c&H00FFFFFF} करके बताओ कि {\c&H0015CCFA\b1}दीपक{\c&H00FFFFFF} {\c&H0015CCFA\b1}चार{\c&H00FFFFFF}
+Dialogue: 0,0:00:20.60,0:00:24.22,Default,,0,0,0,,{\fscx114\fscy114\t(0,95,\fscx100\fscy100)}{\c&H0015CCFA\b1}आईपीएल{\c&H00FFFFFF} {\c&H0015CCFA\b1}2027{\c&H00FFFFFF} में किस {\c&H0015CCFA\b1}टीम{\c&H00FFFFFF} के साथ {\c&H0015CCFA\b1}खेल{\c&H00FFFFFF} सकते हैं? {\c&H0015CCFA\b1}कमेंट{\c&H00FFFFFF} करके बताओ।
