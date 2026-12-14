@@ -9,7 +9,8 @@ import { useStyleStore } from "@/stores/useStyleStore";
 import { useStyleDNAStore } from "@/stores/useStyleDNAStore";
 import { usePlaybackStore } from "@/stores/usePlaybackStore";
 import { getCanvasDimensions, getKeptDuration, getKeptSegments } from "@/engine/zoomMath";
-import { checkWebCodecsSupport, exportLocalMp4 } from "@/engine/localExporter";
+import { checkWebCodecsSupport, exportLocalMp4, type LocalExportParams } from "@/engine/localExporter";
+import { exportWithMediaRecorder } from "@/engine/mediaRecorderFallback";
 import { generateFcp7Xml } from "@/engine/xmlExporter";
 import { downloadTextFile, generateSrtSubtitles } from "@/engine/srtExporter";
 
@@ -54,7 +55,7 @@ export function ExportModal() {
     try {
       const tl = useTimelineStore.getState();
       const st = useStyleStore.getState();
-      const blob = await exportLocalMp4({
+      const exportOpts: LocalExportParams = {
         source: tl.source,
         segments: tl.segments,
         words: tl.words,
@@ -66,7 +67,14 @@ export function ExportModal() {
         audio: st.audio,
         signal: controller.signal,
         onProgress: (p) => useExportStore.getState().setExportState(p),
-      });
+      };
+      let blob: Blob;
+      try {
+        blob = await exportLocalMp4(exportOpts);
+      } catch (wcErr) {
+        if (controller.signal.aborted) throw wcErr;
+        blob = await exportWithMediaRecorder(exportOpts);
+      }
       const url = URL.createObjectURL(blob);
       useStyleDNAStore.getState().markVideoExported();
       useExportStore.getState().setExportState({
@@ -151,8 +159,13 @@ export function ExportModal() {
           {exp.status === "unsupported" && (
             <div className="rounded border border-studio-warn/50 bg-studio-warn/10 p-2.5 text-xs text-amber-200 flex gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 text-studio-warn mt-0.5" />
-              <p>WebCodecs H.264 not supported on this browser. You can still export 0-Credit Premiere/Resolve XML &amp; SRT below.</p>
+              <p>WebCodecs H.264 not supported on this browser. Using Mobile Compatibility Renderer below.</p>
             </div>
+          )}
+          {exp.status === "unsupported" && (
+            <button onClick={handleStartExport} className="w-full py-2.5 rounded bg-studio-accent hover:bg-studio-accentHover text-white text-sm font-medium">
+              Render Video (Mobile Compatibility Mode)
+            </button>
           )}
 
           {exp.status === "idle" && (
