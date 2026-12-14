@@ -1,10 +1,6 @@
-import type {
-  CaptionSettings,
-  SafeZoneMode,
-  StylePresetId,
-  WordToken,
-} from "@/types/studio";
-import { easeOutCubic } from "@/engine/zoomMath";
+import { getSafeZoneBox } from "@/engine/safeZones";
+import { pickChunkHighlightIndex } from "@/engine/hinglishNormalizer";
+import type { CaptionSettings, SafeZoneMode, StylePresetId, WordToken } from "@/types/studio";
 
 export function drawCaptions(
   ctx: CanvasRenderingContext2D,
@@ -17,97 +13,94 @@ export function drawCaptions(
   safeZone: SafeZoneMode
 ): void {
   if (!settings.enabled || words.length === 0) return;
+  if (settings.hookOnly && time > 3.5) return;
 
-  const activeIdx = words.findIndex((w) => time >= w.start && time <= w.end + 0.14);
+  const activeIdx = words.findIndex((w) => time >= w.start && time <= w.end + 0.08);
   if (activeIdx === -1) return;
 
-  // Clean Storytelling keeps captions minimal (hook-focused first 4.5s or emphasized lines)
-  if (presetId === "clean-storytelling" && time > 4.6 && !words[activeIdx].highlight) {
-    return;
-  }
-
-  const chunkSize = presetId === "hormozi-punch" ? Math.min(4, Math.max(2, settings.maxWordsPerChunk)) : 5;
+  const chunkSize = Math.max(2, Math.min(6, settings.maxWordsPerChunk || 3));
   const chunkStart = Math.floor(activeIdx / chunkSize) * chunkSize;
-  const chunk = words.slice(chunkStart, Math.min(words.length, chunkStart + chunkSize));
+  const chunk = words.slice(chunkStart, chunkStart + chunkSize);
   if (chunk.length === 0) return;
 
-  const scaleRatio = width / 1080;
-  const baseFontPx = Math.round(settings.fontSize * scaleRatio);
-  const weight = presetId === "hormozi-punch" ? 800 : presetId === "premium-minimal" ? 500 : 600;
-  ctx.font = `${weight} ${baseFontPx}px Inter, system-ui, sans-serif`;
-  ctx.textBaseline = "middle";
-
-  // 110ms pop-in animation for Hormozi 2.0 Punch
   const activeWord = words[activeIdx];
-  const elapsedMs = Math.max(0, (time - activeWord.start) * 1000);
+  const elapsed = Math.max(0, time - activeWord.start);
   const popScale =
-    presetId === "hormozi-punch" ? 0.92 + 0.08 * easeOutCubic(elapsedMs / 110) : 1.0;
+    presetId === "hormozi-punch" || presetId === "ugc-ad"
+      ? elapsed < 0.06
+        ? 0.9 + (elapsed / 0.06) * 0.15
+        : elapsed < 0.11
+        ? 1.05 - ((elapsed - 0.06) / 0.05) * 0.05
+        : 1.0
+      : 1.0;
 
-  // Safe Center X = 46.7% for YT Shorts / Strict Ads; 50% otherwise
-  const isRightConstrained = safeZone === "yt-shorts" || safeZone === "strict-ads";
-  const centerX = width * (isRightConstrained ? 0.467 : 0.5);
-  const clampedYPct = Math.max(22, Math.min(76, settings.yPositionPct));
-  const centerY = height * (clampedYPct / 100);
-
-  // Choose at most ONE highlighted word per chunk
-  let highlightId: string | null = null;
-  if (presetId === "hormozi-punch") {
-    highlightId = activeWord.id;
-  } else {
-    const flagged = chunk.find((w) => w.highlight);
-    highlightId = flagged ? flagged.id : null;
-  }
+  const box = getSafeZoneBox(safeZone, width, height);
+  const fontSize = Math.round((settings.fontSize || 48) * (width / 1080));
+  const isUpper = presetId === "hormozi-punch" || presetId === "ugc-ad" || presetId === "news-reaction";
+  const fontWeight = presetId === "premium-minimal" ? "600" : "800";
 
   const labels = chunk.map((w) => {
-    const raw = settings.normalizeHinglish ? w.normalizedText : w.text;
-    return presetId === "hormozi-punch" ? raw.toUpperCase() : raw;
+    const raw = settings.normalizeHinglish ? w.normalizedText || w.text : w.text;
+    return isUpper ? raw.toUpperCase() : raw;
   });
 
-  const spaceW = ctx.measureText(" ").width * 1.15;
-  const widths = labels.map((lbl) => ctx.measureText(lbl).width);
-  const totalW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, labels.length - 1);
-
   ctx.save();
-  ctx.translate(centerX, centerY);
-  ctx.scale(popScale, popScale);
+  ctx.font = `${fontWeight} ${fontSize}px Inter, system-ui, sans-serif`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
 
-  // Subtle dark pill behind Clean Storytelling only
-  if (presetId === "clean-storytelling") {
-    const padX = 24 * scaleRatio;
-    const padY = 14 * scaleRatio;
-    ctx.fillStyle = "rgba(10, 10, 10, 0.72)";
+  const spaceW = ctx.measureText(" ").width;
+  const widths = labels.map((l) => ctx.measureText(l).width);
+  const totalW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, labels.length - 1);
+  const clampedScale = totalW > box.safeWidth ? box.safeWidth / totalW : 1;
+
+  const rawY = height * (settings.yPositionPct / 100);
+  const clampedY = Math.max(box.top + fontSize, Math.min(box.bottom - fontSize, rawY));
+
+  ctx.translate(box.safeCenterX, clampedY);
+  ctx.scale(clampedScale * popScale, clampedScale * popScale);
+
+  if (presetId === "educator-tutorial" || presetId === "news-reaction") {
+    const padX = fontSize * 0.45;
+    const padY = fontSize * 0.35;
+    ctx.fillStyle = "rgba(10, 10, 10, 0.78)";
     ctx.beginPath();
-    ctx.roundRect(-totalW / 2 - padX, -baseFontPx / 2 - padY, totalW + padX * 2, baseFontPx + padY * 2, 12 * scaleRatio);
+    ctx.roundRect(-totalW / 2 - padX, -fontSize / 2 - padY, totalW + padX * 2, fontSize + padY * 2, 12);
     ctx.fill();
   }
 
+  const hlIdx = chunk.findIndex((w) => w.highlight);
+  const powerIdx = hlIdx >= 0 ? hlIdx : pickChunkHighlightIndex(chunk);
   let cursorX = -totalW / 2;
-  chunk.forEach((word, i) => {
-    const label = labels[i];
-    const isHL = word.id === highlightId;
-    const isActive = word.id === activeWord.id;
 
+  chunk.forEach((w, idx) => {
+    const isCurrent = w.id === activeWord.id;
+    const isPower = idx === powerIdx;
+    let fill = "#FFFFFF";
     if (presetId === "hormozi-punch") {
-      ctx.lineJoin = "round";
-      ctx.lineWidth = Math.max(6, baseFontPx * 0.14);
-      ctx.strokeStyle = "#0A0A0A";
-      ctx.strokeText(label, cursorX, 0);
-      ctx.fillStyle = isHL ? "#FACC15" : "#F5F5F5";
-      ctx.fillText(label, cursorX, 0);
+      fill = isCurrent ? "#FCC934" : isPower ? "#22C55E" : "#FFFFFF";
+    } else if (presetId === "ugc-ad" || presetId === "news-reaction") {
+      fill = isCurrent || isPower ? "#FCC934" : "#FFFFFF";
     } else if (presetId === "premium-minimal") {
-      ctx.shadowColor = "rgba(0, 0, 0, 0.78)";
-      ctx.shadowBlur = 14 * scaleRatio;
-      ctx.shadowOffsetY = 3 * scaleRatio;
-      ctx.fillStyle = isActive ? "#FFFFFF" : "rgba(245, 245, 245, 0.78)";
-      ctx.fillText(label, cursorX, 0);
-    } else {
-      ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
-      ctx.shadowBlur = 8 * scaleRatio;
-      ctx.fillStyle = isHL ? "#93C5FD" : "#F5F5F5";
-      ctx.fillText(label, cursorX, 0);
+      fill = isCurrent ? "#FFFFFF" : "rgba(255,255,255,0.75)";
+    } else if (presetId === "clean-storytelling") {
+      fill = isCurrent ? "#F5F5F5" : "rgba(245,245,245,0.8)";
     }
 
-    cursorX += widths[i] + spaceW;
+    if (presetId === "premium-minimal" || presetId === "clean-storytelling") {
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 3;
+    } else {
+      ctx.lineWidth = Math.max(4, fontSize * 0.14);
+      ctx.strokeStyle = "#000000";
+      ctx.lineJoin = "round";
+      ctx.strokeText(labels[idx], cursorX, 0);
+    }
+
+    ctx.fillStyle = fill;
+    ctx.fillText(labels[idx], cursorX, 0);
+    cursorX += widths[idx] + spaceW;
   });
 
   ctx.restore();
