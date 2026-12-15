@@ -6,21 +6,23 @@ import { TranscriptPanel } from "@/components/studio/TranscriptPanel";
 import { CanvasStage } from "@/components/studio/CanvasStage";
 import { InspectorPanel } from "@/components/inspector/InspectorPanel";
 import { TimelineDock } from "@/components/timeline/TimelineDock";
+import { AIChatBar } from "@/components/studio/AIChatBar";
 import { StylePresetTab } from "@/components/inspector/StylePresetTab";
 import { CaptionsTab } from "@/components/inspector/CaptionsTab";
 import { BRollTab } from "@/components/inspector/BRollTab";
 import { AudioTab } from "@/components/inspector/AudioTab";
 import { playbackRef, usePlaybackStore } from "@/stores/usePlaybackStore";
 import { useTimelineStore } from "@/stores/useTimelineStore";
+import { useStyleDNAStore } from "@/stores/useStyleDNAStore";
 import { useUIStore } from "@/stores/useUIStore";
 import type { MobileTab } from "@/types/studio";
 
 const MOBILE_TABS: { id: MobileTab; label: string }[] = [
-  { id: "transcript", label: "Transcript" },
+  { id: "transcript", label: "AI & Text" },
   { id: "style", label: "Style" },
   { id: "captions", label: "Captions" },
   { id: "broll", label: "B-Roll" },
-  { id: "export", label: "Audio/Export" },
+  { id: "export", label: "Export" },
 ];
 
 export function StudioWorkspace() {
@@ -29,41 +31,30 @@ export function StudioWorkspace() {
   const setExportModalOpen = useUIStore((s) => s.setExportModalOpen);
 
   useEffect(() => {
+    useStyleDNAStore.getState().hydrate();
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
-        return;
-      }
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
-        if (e.shiftKey) {
-          useTimelineStore.temporal.getState().redo();
-        } else {
-          useTimelineStore.temporal.getState().undo();
-        }
+        if (e.shiftKey) useTimelineStore.temporal.getState().redo();
+        else useTimelineStore.temporal.getState().undo();
         return;
       }
-
       if (e.shiftKey && e.key.toLowerCase() === "p") {
         e.preventDefault();
         useUIStore.getState().toggleWorkspaceMode();
         return;
       }
-
       const key = e.key.toLowerCase();
-      if (key === " " || key === "k") {
-        e.preventDefault();
-        usePlaybackStore.getState().togglePlay();
-      } else if (key === "j") {
-        e.preventDefault();
-        usePlaybackStore.getState().seekTo(playbackRef.currentTime - 2);
-      } else if (key === "l") {
-        e.preventDefault();
-        usePlaybackStore.getState().seekTo(playbackRef.currentTime + 2);
-      }
+      if (key === " " || key === "k") { e.preventDefault(); usePlaybackStore.getState().togglePlay(); }
+      else if (key === "j") { e.preventDefault(); usePlaybackStore.getState().seekTo(playbackRef.currentTime - 2); }
+      else if (key === "l") { e.preventDefault(); usePlaybackStore.getState().seekTo(playbackRef.currentTime + 2); }
     };
-
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
@@ -72,30 +63,32 @@ export function StudioWorkspace() {
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-studio-canvas text-studio-text">
       <TopBar />
 
-      {/* Desktop Studio Layout (>=1024px): 28% Left | 44% Center | 28% Right */}
+      {/* Desktop Studio (>=1024px) */}
       <div className="hidden lg:flex flex-1 min-h-0 flex-col">
         <div className="flex-1 min-h-0 flex">
-          <div className="w-[28%] h-full min-w-0">
-            <TranscriptPanel />
-          </div>
-          <div className="w-[44%] h-full min-w-0">
-            <CanvasStage />
-          </div>
-          <div className="w-[28%] h-full min-w-0">
-            <InspectorPanel />
-          </div>
+          <div className="w-[28%] h-full min-w-0"><TranscriptPanel /></div>
+          <div className="w-[44%] h-full min-w-0"><CanvasStage /></div>
+          <div className="w-[28%] h-full min-w-0"><InspectorPanel /></div>
         </div>
+        <AIChatBar />
         <TimelineDock />
       </div>
 
-      {/* Mobile & Tablet Layout (<1024px): Top Preview + Thumb-Zone Bottom Sheet */}
+      {/* Mobile & Tablet (<1024px): Preview + Always-Visible CapCut Timeline + AI Chat & Tabs */}
       <div className="flex lg:hidden flex-1 min-h-0 flex-col">
-        <div className="h-[48%] min-h-[260px] shrink-0 border-b border-studio-border">
+        <div className="h-[36%] min-h-[200px] shrink-0 border-b border-studio-border">
           <CanvasStage />
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto bg-studio-panel">
-          {mobileTab === "transcript" && <TranscriptPanel />}
+        <TimelineDock compact />
+
+        <div className="flex-1 min-h-0 overflow-y-auto bg-studio-panel flex flex-col">
+          {mobileTab === "transcript" && (
+            <>
+              <AIChatBar />
+              <div className="flex-1 min-h-0"><TranscriptPanel /></div>
+            </>
+          )}
           {mobileTab === "style" && <div className="p-3"><StylePresetTab /></div>}
           {mobileTab === "captions" && <div className="p-3"><CaptionsTab /></div>}
           {mobileTab === "broll" && <div className="p-3"><BRollTab /></div>}

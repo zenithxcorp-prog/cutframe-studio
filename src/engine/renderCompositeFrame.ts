@@ -1,12 +1,8 @@
 import type {
-  BRollSlot,
-  CaptionSettings,
-  SafeZoneMode,
-  StylePresetId,
-  TimelineSegment,
-  WordToken,
+  BRollSlot, CaptionSettings, SafeZoneMode,
+  StylePresetId, TimelineSegment, WordToken,
 } from "@/types/studio";
-import { computeEyeLineZoomTransform, getActiveSegment } from "@/engine/zoomMath";
+import { computeEyeLineZoomTransform, easeOutCubic, getActiveSegment } from "@/engine/zoomMath";
 import { drawSyntheticTalkingHead } from "@/engine/syntheticTalkingHead";
 import { drawCaptions } from "@/engine/captionRenderer";
 import { drawSafeZoneOverlay } from "@/engine/safeZoneOverlay";
@@ -30,13 +26,8 @@ export interface CompositeRenderInput {
 }
 
 function drawBaseAroll(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  time: number,
-  videoEl: HTMLVideoElement | null,
-  isSpeaking: boolean,
-  isRaw: boolean
+  ctx: CanvasRenderingContext2D, width: number, height: number,
+  time: number, videoEl: HTMLVideoElement | null, isSpeaking: boolean, isRaw: boolean
 ): void {
   if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
     drawCover(ctx, videoEl, 0, 0, width, height, 1);
@@ -52,10 +43,15 @@ function renderPass(input: CompositeRenderInput, isRaw: boolean): void {
 
   ctx.save();
   if (!isRaw && activeSeg && activeSeg.zoomScale && activeSeg.zoomScale > 1.01) {
-    const presetMult = presetId === "clean-storytelling" ? 0.5 : 1.0;
-    const effectiveScale = 1 + (activeSeg.zoomScale - 1) * presetMult;
+    const presetMult = presetId === "clean-storytelling" ? 0.6 : 1.0;
+    const segDur = Math.max(0.25, activeSeg.end - activeSeg.start);
+    const progress = Math.max(0, Math.min(1, (time - activeSeg.start) / segDur));
+    const animFactor = activeSeg.zoomType === "smooth" ? easeOutCubic(progress) : 1.0;
+    const effectiveScale = 1 + (activeSeg.zoomScale - 1) * presetMult * animFactor;
+
     const { scale, offsetY } = computeEyeLineZoomTransform(effectiveScale, width, height);
-    ctx.translate(width / 2, height / 2 + offsetY);
+    const anchorX = typeof activeSeg.eyeX === "number" ? (0.5 - activeSeg.eyeX) * width * (scale - 1) : 0;
+    ctx.translate(width / 2 + anchorX, height / 2 + offsetY);
     ctx.scale(scale, scale);
     ctx.translate(-width / 2, -height / 2);
   }
@@ -77,31 +73,17 @@ export function renderCompositeFrame(input: CompositeRenderInput): void {
 
   if (typeof splitWipePct === "number") {
     const wipeX = Math.round((splitWipePct / 100) * width);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, wipeX, height); ctx.clip();
+    renderPass(input, true); ctx.restore();
 
-    // Left side: Raw original (no zoom, no b-roll, no captions)
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, wipeX, height);
-    ctx.clip();
-    renderPass(input, true);
-    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(wipeX, 0, width - wipeX, height); ctx.clip();
+    renderPass(input, false); ctx.restore();
 
-    // Right side: AI Edited
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(wipeX, 0, width - wipeX, height);
-    ctx.clip();
-    renderPass(input, false);
-    ctx.restore();
-
-    // Crisp wipe divider line
     ctx.fillStyle = "#F5F5F5";
     ctx.fillRect(wipeX - 2, 0, 4, height);
   } else {
     renderPass(input, false);
   }
 
-  if (showSafeZoneOverlay) {
-    drawSafeZoneOverlay(ctx, width, height, safeZone);
-  }
+  if (showSafeZoneOverlay) drawSafeZoneOverlay(ctx, width, height, safeZone);
 }
